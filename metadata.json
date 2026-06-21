@@ -1,0 +1,6 @@
+{
+  "name": "Google Eco",
+  "description": "An interactive, smart carbon footprint offset dashboard designed with a Google-grade user experience, offering friendly feature tours, live Gemini audits, and real-time community challenges.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
