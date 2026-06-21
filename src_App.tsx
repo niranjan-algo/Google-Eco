@@ -30,6 +30,7 @@ import SettingsView from "./components/SettingsView";
 import ShoppingScanner from "./components/ShoppingScanner";
 import OnboardingCarousel from "./components/OnboardingCarousel";
 import ChatbotAssistant from "./components/ChatbotAssistant";
+import GoogleSignIn from "./components/GoogleSignIn";
 
 // Types
 import {
@@ -57,6 +58,12 @@ export default function App() {
     "dashboard" | "tracking" | "actions" | "trees" | "rewards" | "community" | "settings" | "shopping"
   >("dashboard");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Login Gate State and Google Chrome Sync
+  const [isLoggedIn, setIsLoggedIn] = useState(() => {
+    const saved = localStorage.getItem("google_eco_logged_in");
+    return saved === "true";
+  });
 
   // Global Carbon States
   const [isOnboarded, setIsOnboarded] = useState(() => {
@@ -111,6 +118,7 @@ export default function App() {
 
   // Local storage synchronization effects
   useEffect(() => {
+    localStorage.setItem("google_eco_logged_in", String(isLoggedIn));
     localStorage.setItem("ecostride_onboarded", String(isOnboarded));
     localStorage.setItem("ecostride_profile", JSON.stringify(userProfile));
     localStorage.setItem("ecostride_emissions", JSON.stringify(emissions));
@@ -122,6 +130,7 @@ export default function App() {
     localStorage.setItem("ecostride_friends", JSON.stringify(friendActivities));
     localStorage.setItem("ecostride_points", String(userPoints));
   }, [
+    isLoggedIn,
     isOnboarded,
     userProfile,
     emissions,
@@ -225,6 +234,7 @@ export default function App() {
   const handleResetApp = () => {
     if (window.confirm("Are you sure you want to reset all Google Eco logs & parameters?")) {
       localStorage.clear();
+      setIsLoggedIn(false);
       setIsOnboarded(false);
       setUserProfile(initialUserProfile);
       setEmissions(initialEmissions);
@@ -239,6 +249,15 @@ export default function App() {
     }
   };
 
+  // Handle Chrome style sign-in completion
+  const handleSignInSuccess = (email: string, userName: string) => {
+    setUserProfile((prev) => ({
+      ...prev,
+      name: userName
+    }));
+    setIsLoggedIn(true);
+  };
+
   // Nav categories meta
   const navigationItems = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -251,16 +270,43 @@ export default function App() {
     { id: "settings", label: "Configurations", icon: Settings },
   ] as const;
 
+  // Google Sign-In Gate
+  if (!isLoggedIn) {
+    return <GoogleSignIn onSignInSuccess={handleSignInSuccess} />;
+  }
+
   // Onboarding wizard gate
   if (!isOnboarded) {
     return <OnboardingCarousel onCompleteOnboarding={handleCompleteOnboarding} />;
   }
 
   return (
-    <div className="min-h-screen bg-[#fafaf8] text-gray-800 flex flex-col md:flex-row antialiased font-sans">
+    <div className="min-h-screen bg-gradient-to-br from-[#f0f5f0] via-[#fafaf8] to-[#e1efe1] text-gray-850 flex flex-col md:flex-row antialiased font-sans relative overflow-x-hidden selection:bg-[#c2e7ff]">
       
+      {/* Dynamic Botanical Wallpaper - Real Lively Greenery Background elements */}
+      <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden opacity-[0.45]">
+        {/* Top-right soft leafy green glow */}
+        <div className="absolute -top-[10%] right-[5%] w-[500px] h-[500px] rounded-full bg-[radial-gradient(circle,rgba(45,80,22,0.12),transparent_70%)] animate-pulse duration-10000" />
+        
+        {/* Bottom-left soft gold sunrise glow */}
+        <div className="absolute bottom-[10%] left-[5%] w-[600px] h-[600px] rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.08),transparent_70%)]" />
+
+        {/* Artistic SVG Leaf designs mimicking high-end organic wallpaper */}
+        <svg className="absolute top-[12%] right-[10%] w-72 h-72 text-emerald-950/10 opacity-70" viewBox="0 0 120 120" fill="currentColor">
+          <path d="M60 10C60 10 95 40 95 80C95 99.3 79.3 115 60 115C40.7 115 25 99.3 25 80C25 40 60 10 60 10Z" />
+        </svg>
+
+        <svg className="absolute bottom-[5%] left-[18%] w-96 h-96 text-emerald-800/10 opacity-60 rotate-[130deg]" viewBox="0 0 120 120" fill="currentColor">
+          <path d="M60 10C60 10 100 45 100 85C100 104.3 84.3 120 65 120C45.7 120 30 104.3 30 85C30 45 65 10 65 10Z" />
+        </svg>
+
+        <svg className="absolute top-[45%] left-[-5%] w-64 h-64 text-emerald-950/5 opacity-50 -scale-x-100 rotate-12" viewBox="0 0 120 120" fill="currentColor">
+          <path d="M60 10C60 10 95 40 95 80C95 99.3 79.3 115 60 115C40.7 115 25 99.3 25 80C25 40 60 10 60 10Z" />
+        </svg>
+      </div>
+
       {/* Drawer / Sidebar Nav layout (Desktop) */}
-      <aside className="hidden md:flex md:w-64 bg-white border-r border-[#e8e8e4] flex-col justify-between shrink-0 h-screen sticky top-0 relative overflow-hidden">
+      <aside className="hidden md:flex md:w-64 bg-white/90 backdrop-blur-md border-r border-[#e8e8e4] flex-col justify-between shrink-0 h-screen sticky top-0 relative overflow-hidden z-10 shadow-sm">
         
         {/* Subtle top flora watermark banner */}
         <div className="absolute right-0 top-0 w-24 h-24 bg-gradient-to-bl from-emerald-500/10 to-transparent pointer-events-none rounded-bl-full" />
@@ -278,7 +324,7 @@ export default function App() {
           </div>
 
           {/* Nav Links Stack */}
-          <nav className="space-y-1">
+          <nav className="space-y-1" role="tablist" aria-label="Main Navigation Workspaces">
             {navigationItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
@@ -286,6 +332,9 @@ export default function App() {
                 <button
                   key={item.id}
                   id={`nav-link-${item.id}`}
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={`Navigate to ${item.label}`}
                   onClick={() => setActiveTab(item.id)}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition-all border ${
                     isActive
@@ -331,7 +380,9 @@ export default function App() {
         </div>
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-1 text-gray-500 hover:bg-gray-100 rounded-lg"
+          aria-expanded={mobileMenuOpen}
+          aria-label="Toggle navigation menu"
+          className="p-1 text-gray-500 hover:bg-gray-100 rounded-lg cursor-pointer"
         >
           {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
@@ -354,6 +405,9 @@ export default function App() {
                   <button
                     key={item.id}
                     id={`mobile-nav-link-${item.id}`}
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-label={`Navigate to ${item.label}`}
                     onClick={() => {
                       setActiveTab(item.id);
                       setMobileMenuOpen(false);
@@ -379,7 +433,7 @@ export default function App() {
       </AnimatePresence>
 
       {/* Major Scrollable View Workspace container */}
-      <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-8 max-w-7xl mx-auto w-full">
+      <main className="relative z-10 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-8 max-w-7xl mx-auto w-full">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}

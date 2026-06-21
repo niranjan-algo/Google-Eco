@@ -91,7 +91,7 @@ export default function ShoppingScanner({ onAddEmission, onAddPoints }: Shopping
   };
 
   return (
-    <div className="bg-[#fafaf8] border-2 border-[#a8d5ba]/60 p-5 rounded-2xl shadow-sm space-y-4 relative overflow-hidden">
+    <div className="bg-white/85 backdrop-blur-md border border-emerald-900/10 p-5 rounded-2xl shadow-md space-y-4 relative overflow-hidden">
       <SuccessSparkleEffect trigger={triggerSparkles} />
 
       <div>
@@ -101,22 +101,23 @@ export default function ShoppingScanner({ onAddEmission, onAddPoints }: Shopping
           </h3>
           <span className="text-[10px] bg-[#2d5016]/10 text-[#2d5016] px-2 py-0.5 rounded-full font-bold">ECO CHECKOUT</span>
         </div>
-        <p className="text-xs text-gray-400 mt-1">Scan grocery barcodes or check retail items to calculate supply-chain carbon offsets before checkout:</p>
+        <p className="text-xs text-gray-650 mt-1 font-medium">Scan grocery barcodes or check retail items to calculate supply-chain carbon offsets before checkout:</p>
       </div>
 
       {/* Selector presets scanner */}
       <div className="space-y-2">
-        <span className="text-[10px] font-bold uppercase text-gray-400 block font-mono">Present barcodes presets (Simulate scanner)</span>
+        <span className="text-[10px] font-bold uppercase text-gray-600 block font-mono">Present barcodes presets (Simulate scanner)</span>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {productBarcodeCatalog.map((prod) => (
             <button
               key={prod.barcode}
               onClick={() => handleScanProduct(prod)}
               type="button"
-              className="p-2.5 bg-white border border-gray-100 hover:border-[#a8d5ba]/70 text-left rounded-xl text-xs space-y-1 transition-all cursor-pointer shadow-xs"
+              aria-label={`Simulate scanning product ${prod.name}`}
+              className="p-2.5 bg-white border border-gray-100 hover:border-[#a8d5ba]/70 focus:ring-1 focus:ring-[#2d5016] text-left rounded-xl text-xs space-y-1 transition-all cursor-pointer shadow-xs outline-none"
             >
               <span className="font-semibold text-gray-800 block truncate">{prod.name}</span>
-              <span className="text-[9.5px] text-gray-400 font-mono">Barcode: {prod.barcode}</span>
+              <span className="text-[9.5px] text-gray-600 font-bold font-mono">Barcode: {prod.barcode}</span>
             </button>
           ))}
         </div>
@@ -125,18 +126,20 @@ export default function ShoppingScanner({ onAddEmission, onAddPoints }: Shopping
       {/* Custom query search box */}
       <form onSubmit={handleCustomSearch} className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+          <Search className="w-4 h-4 text-gray-500 absolute left-3 top-2.5" />
           <input
             type="text"
             value={searchBarcode}
             onChange={(e) => setSearchBarcode(e.target.value)}
             placeholder="Search by name, barcode..."
-            className="w-full bg-white border border-[#e8e8e4] rounded-xl pl-9 pr-4 py-2 text-xs focus:outline-none"
+            aria-label="Search carbon catalog by product name or code"
+            className="w-full bg-white border border-[#e8e8e4] rounded-xl pl-9 pr-4 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[#2d5016]"
           />
         </div>
         <button
           type="submit"
-          className="bg-[#2d5016] hover:bg-emerald-800 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all active:scale-95 shadow cursor-pointer flex items-center gap-1.5 shrink-0"
+          aria-label="Expose camera or scan barcode"
+          className="bg-[#2d5016] hover:bg-emerald-800 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all active:scale-95 shadow cursor-pointer flex items-center gap-1.5 shrink-0 outline-none focus:ring-2 focus:ring-emerald-700"
         >
           <Camera className="w-3.5 h-3.5" /> Scan
         </button>
@@ -146,7 +149,7 @@ export default function ShoppingScanner({ onAddEmission, onAddPoints }: Shopping
       {scanning && (
         <div className="py-8 text-center space-y-2 border border-[#e8e8e4] rounded-xl bg-white animate-pulse">
           <RefreshCw className="w-8 h-8 animate-spin text-[#2d5016] mx-auto opacity-75" />
-          <span className="text-xs text-gray-400 block font-semibold">Simulating focal camera scan...</span>
+          <span className="text-xs text-gray-650 block font-semibold">Simulating focal camera scan...</span>
         </div>
       )}
 
@@ -154,13 +157,13 @@ export default function ShoppingScanner({ onAddEmission, onAddPoints }: Shopping
         <div className="bg-white border border-[#e8e8e4] p-4 rounded-xl space-y-4 animate-in fade-in duration-200">
           <div className="flex justify-between items-start gap-4 pb-3 border-b border-gray-100">
             <div>
-              <span className="text-[10px] uppercase font-bold text-gray-400 block font-mono">{selectedProduct.category}</span>
+              <span className="text-[10px] uppercase font-bold text-gray-600 block font-mono">{selectedProduct.category}</span>
               <h4 className="font-bold text-gray-800 text-sm">{selectedProduct.name}</h4>
-              <span className="text-[10px] text-gray-400 block font-mono">ID: {selectedProduct.barcode}</span>
+              <span className="text-[10px] text-gray-650 block font-mono font-semibold">ID: {selectedProduct.barcode}</span>
             </div>
             
             {/* 5 Leaf eco rating */}
-            <div className="text-right flex items-center gap-0.5">
+            <div className="text-right flex items-center gap-0.5" aria-label={`Eco certification rating: ${selectedProduct.rating} Sprouts`}>
               {Array.from({ length: 5 }).map((_, i) => (
                 <Sprout
                   key={i}
@@ -175,11 +178,11 @@ export default function ShoppingScanner({ onAddEmission, onAddPoints }: Shopping
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-4 text-xs">
               <div>
-                <span className="text-gray-400 block">Carbon Weight</span>
+                <span className="text-gray-600 font-bold block">Carbon Weight</span>
                 <strong className="text-[#c1392b] text-base">{selectedProduct.co2Kg} kg CO₂</strong>
               </div>
               <div>
-                <span className="text-gray-400 block">Ecological Impact</span>
+                <span className="text-gray-600 font-bold block">Ecological Impact</span>
                 <span className={`font-semibold outline-hidden leading-tight ${
                   selectedProduct.rating <= 2 ? "text-[#c1392b]" : "text-[#2d8f4f]"
                 }`}>

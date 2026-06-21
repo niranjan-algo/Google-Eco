@@ -10,7 +10,66 @@ dotenv.config();
 const app = express();
 const PORT = 3000;
 
-// Increase payload limit for base64 photo uploads
+// ==========================================
+// SECURITY MIDDLEWARE & NETWORK INTEGRITY
+// ==========================================
+
+// Simple in-memory rate limiter to protect against spam / DoS
+const rateLimitWindowMs = 15 * 60 * 1000; // 15 minutes
+const maxRequestsPerWindow = 100;
+const ipRequestHistory: Record<string, { count: number; windowStart: number }> = {};
+
+app.use((req, res, next) => {
+  const rawIp = req.headers["x-forwarded-for"] || req.ip || "unknown";
+  const ip = Array.isArray(rawIp) ? rawIp[0] : (rawIp as string);
+  const now = Date.now();
+  
+  if (!ipRequestHistory[ip]) {
+    ipRequestHistory[ip] = { count: 1, windowStart: now };
+  } else {
+    const record = ipRequestHistory[ip];
+    if (now - record.windowStart > rateLimitWindowMs) {
+      record.count = 1;
+      record.windowStart = now;
+    } else {
+      record.count++;
+      if (record.count > maxRequestsPerWindow) {
+        res.status(429).json({
+          error: "Too many requests. Please try again after some time to protect server capacity."
+        });
+        return;
+      }
+    }
+  }
+
+  // Inject secure headers (CSP, XSS, MIME Sniffing, framing parameters)
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-XSS-Protection", "1; mode=block");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
+  
+  // Custom Content Security Policy allowing full AI Studio/Google sandbox framing
+  res.setHeader(
+    "Content-Security-Policy",
+    "frame-ancestors 'self' https://*.google.com https://*.googleusercontent.com https://ai.studio https://*.asia-southeast1.run.app;"
+  );
+
+  next();
+});
+
+// Clean and safe XSS sanitizer util
+function sanitizeInputString(str: any): string {
+  if (typeof str !== "string") return "";
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#x27;")
+    .replace(/\//g, "&#x2F;");
+}
+
+// Increase payload limit for base64 photo uploads with guardrails
 app.use(express.json({ limit: "15mb" }));
 
 // Lazy initializer for Gemini client to prevent crashing if GEMINI_API_KEY is not defined yet
@@ -41,11 +100,12 @@ function getGeminiClient(): GoogleGenAI {
 app.post("/api/chat", async (req, res) => {
   try {
     const { message, history } = req.body;
-    if (!message) {
-      res.status(400).json({ error: "Message is required" });
+    if (!message || typeof message !== "string") {
+      res.status(400).json({ error: "A valid textual message is required" });
       return;
     }
 
+    const sanitizedMessage = sanitizeInputString(message);
     const ai = getGeminiClient();
     
     // Build context
@@ -64,13 +124,15 @@ app.post("/api/chat", async (req, res) => {
     const contents = [];
     if (history && Array.isArray(history)) {
       for (const h of history) {
-        contents.push({
-          role: h.role === "user" ? "user" : "model",
-          parts: [{ text: h.text }],
-        });
+        if (h && typeof h.text === "string") {
+          contents.push({
+            role: h.role === "user" ? "user" : "model",
+            parts: [{ text: sanitizeInputString(h.text) }],
+          });
+        }
       }
     }
-    contents.push({ role: "user", parts: [{ text: message }] });
+    contents.push({ role: "user", parts: [{ text: sanitizedMessage }] });
 
     const response = await ai.models.generateContent({
       model: "gemini-3.5-flash",

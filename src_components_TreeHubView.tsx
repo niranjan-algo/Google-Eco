@@ -169,7 +169,7 @@ export default function TreeHubView({ verifiedTrees, onAddTree, userPoints, onAd
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left column: Verified Trees Gallery */}
         <div className="lg:col-span-7 space-y-5">
-          <div className="bg-[#fafaf8] border border-[#e8e8e4] p-5 rounded-2xl shadow-sm">
+          <div className="bg-white/85 backdrop-blur-md border border-emerald-950/10 p-5 rounded-2xl shadow-sm">
             <h3 className="font-sans font-semibold text-base text-gray-800 mb-3">Your Verified Forest Gallery</h3>
             
             {verifiedTrees.length === 0 ? (
@@ -218,7 +218,7 @@ export default function TreeHubView({ verifiedTrees, onAddTree, userPoints, onAd
         {/* Right column: Planting nurseries partners & leaderboards */}
         <div className="lg:col-span-5 space-y-6">
           {/* Partners Locators mini map mockup */}
-          <div className="bg-[#fafaf8] border border-[#e8e8e4] p-5 rounded-2xl shadow-sm space-y-3">
+          <div className="bg-white/85 backdrop-blur-md border border-emerald-950/10 p-5 rounded-2xl shadow-sm space-y-3">
             <h3 className="font-sans font-semibold text-base text-gray-800">Local Eco-Planting Partners</h3>
             <p className="text-xs text-gray-500">Pick up a free sapling or plant in coordinated urban community gardens:</p>
             
@@ -258,7 +258,7 @@ export default function TreeHubView({ verifiedTrees, onAddTree, userPoints, onAd
       {/* Model Onboarding launcher for planting tree */}
       {planting && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-[#fafaf8] border border-[#e8e8e4] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl relative animate-in fade-in zoom-in-95 duration-120">
+          <div className="bg-white/95 backdrop-blur-md border border-emerald-900/10 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl relative animate-in fade-in zoom-in-95 duration-120">
             <div className="p-5 border-b border-gray-100 flex justify-between items-start bg-white">
               <div>
                 <span className="text-xs uppercase font-mono text-[#4a7c2f] font-bold">Plant a Verified Tree</span>
