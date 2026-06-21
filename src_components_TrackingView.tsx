@@ -5,6 +5,7 @@
 
 import React, { useState } from "react";
 import { EmissionItem, CarbonCategory } from "../types";
+import { calculateCarbonEmissions } from "../utils/carbonCalculator";
 import { Plus, Check, Mail, Calendar, Sparkles, AlertCircle, ShoppingBag, Trash, HelpCircle, RefreshCw } from "lucide-react";
 import { GrowLoader } from "./GreeneryTransitions";
 
@@ -53,36 +54,13 @@ export default function TrackingView({ emissions, onAddEmission, onDeleteEmissio
     e.preventDefault();
     if (!details.trim()) return;
 
-    let computedCarbon = 0;
-    const factorNum = parseFloat(valueInput) || 0;
     const costSaved = parseFloat(costValue) || 0;
-
-    // Standard CO2 factors
-    if (category === "transport") {
-      if (unitType === "miles") {
-        computedCarbon = factorNum * 0.40; // gasoline car avg
-      } else {
-        computedCarbon = factorNum * 0.15; // plane passenger mile
-      }
-    } else if (category === "food") {
-      if (valueInput === "beef") computedCarbon = 7.2;
-      else if (valueInput === "chicken") computedCarbon = 1.6;
-      else if (valueInput === "vegetarian") computedCarbon = 0.8;
-      else if (valueInput === "vegan") computedCarbon = 0.4;
-    } else if (category === "energy") {
-      if (unitType === "kWh") {
-        computedCarbon = factorNum * 0.38;
-      } else {
-        computedCarbon = factorNum * 5.3; // therms gas
-      }
-    } else if (category === "consumption") {
-      computedCarbon = factorNum * 0.12; // average generic retail dollar factor
-    }
+    const computedCarbon = calculateCarbonEmissions(category, unitType, valueInput);
 
     const newItem: EmissionItem = {
       id: "manual-" + Date.now(),
       category: category,
-      amountKg: parseFloat(computedCarbon.toFixed(1)),
+      amountKg: computedCarbon,
       costSaved: costSaved || 0,
       details: details,
       date: new Date().toISOString().split("T")[0],
